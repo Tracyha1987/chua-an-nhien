@@ -164,6 +164,10 @@ body.altar #live{bottom:calc(env(safe-area-inset-bottom) + 100px)}
 #sceneTitle.show{animation:stitle 2.6s ease}
 @keyframes stitle{0%{opacity:0;transform:translate(-50%,-40%)}20%{opacity:1;transform:translate(-50%,-50%)}75%{opacity:1}100%{opacity:0}}
 body.altar #navBtn{}
+#zoomBox{position:fixed;right:10px;top:42%;z-index:5;display:flex;flex-direction:column;gap:6px}
+#zoomBox button{width:44px;height:44px;border-radius:50%;border:1px solid var(--gold);background:rgba(36,14,6,.8);color:#ffe08a;font-size:22px;font-weight:700;backdrop-filter:blur(6px)}
+#zoomBox #zoomLvl{font-size:11px;height:30px;border-radius:15px}
+body.altar #zoomBox,body.chanting #zoomBox{display:none}
 @media (max-width:560px){#commBtn [data-i],#boardBtn [data-i],#navBtn [data-i]{display:none}.brand [data-i]{display:none}.tabs button{padding:7px 9px;font-size:12px}.top{gap:5px}.ibtn{min-width:32px;height:32px;padding:0 6px}}
 @media (min-width:700px){.panel{left:auto;right:12px;width:380px}.act{max-width:110px}}
 </style>
@@ -279,6 +283,7 @@ body.altar #navBtn{}
     <div id="mtList"></div>
   </div>
 </div>
+<div id="zoomBox"><button id="zoomIn">＋</button><button id="zoomLvl">100%</button><button id="zoomOut">－</button></div>
 <div id="sceneTitle"></div>
 <div class="panel" id="sceneNav"><h3><span data-i="places"></span><button class="close" id="navClose">✕</button></h3><div id="sceneList"></div></div>
 <div id="toasts"></div>
@@ -500,7 +505,7 @@ if (typeof module !== 'undefined') module.exports = { solar2lunar, lunar2solar }
   // ---------------- Ngôn ngữ ----------------
   const DICT = {
     vi: {
-      hangWish: 'Treo nguyện ước', floatLantern: 'Thả hoa đăng', offerTeaAll: 'Mời trà', wishHung: 'Lời nguyện đã treo lên cây', hungWish: 'vừa treo lời nguyện', floatedLantern: 'vừa thả hoa đăng', teaInvite: 'Mời cả nhà dùng trà', wishTitleTree: 'Viết lời nguyện treo lên cây', wishTitleLantern: 'Lời nguyện gửi theo hoa đăng', releaseFish: 'Thả cá', wishTitleFish: 'Lời nguyện khi thả cá phóng sinh', releasedFish: 'vừa thả cá phóng sinh', altarShort: 'Gia tiên', goTo: 'Đi đến', places: 'Các khu trong chùa', dragHint: 'Chạm xuống đất để đi • kéo ngang để nhìn quanh', chat: 'Trò chuyện', checkin: 'Điểm danh', meets: 'Hẹn lên chùa', community: 'Cộng đồng', chatPh: 'Nhắn gì đó với mọi người…', send: 'Gửi', chatEmpty: 'Chưa có ai nhắn — hãy chào mọi người nhé 🙏', slowDown: 'Từ từ thôi bạn ơi 🙏', joined: 'vừa vào chùa', left: 'đã rời chùa',
+      hangWish: 'Treo nguyện ước', floatLantern: 'Thả hoa đăng', offerTeaAll: 'Mời trà', wishHung: 'Lời nguyện đã treo lên cây', hungWish: 'vừa treo lời nguyện', floatedLantern: 'vừa thả hoa đăng', teaInvite: 'Mời cả nhà dùng trà', wishTitleTree: 'Viết lời nguyện treo lên cây', wishTitleLantern: 'Lời nguyện gửi theo hoa đăng', releaseFish: 'Thả cá', wishTitleFish: 'Lời nguyện khi thả cá phóng sinh', releasedFish: 'vừa thả cá phóng sinh', altarShort: 'Gia tiên', goTo: 'Đi đến', places: 'Các khu trong chùa', dragHint: 'Chạm 2 lần hoặc dùng 2 ngón tay để phóng to • kéo để nhìn quanh', chat: 'Trò chuyện', checkin: 'Điểm danh', meets: 'Hẹn lên chùa', community: 'Cộng đồng', chatPh: 'Nhắn gì đó với mọi người…', send: 'Gửi', chatEmpty: 'Chưa có ai nhắn — hãy chào mọi người nhé 🙏', slowDown: 'Từ từ thôi bạn ơi 🙏', joined: 'vừa vào chùa', left: 'đã rời chùa',
       checkInNow: 'Điểm danh hôm nay', checkedIn: 'Đã điểm danh hôm nay', already: 'Hôm nay bạn đã điểm danh rồi 🙏', streak: '{n} ngày liên tục', didCheckIn: 'đã điểm danh', todayCount: 'Hôm nay có {n} người điểm danh',
       newMeet: '+ Tạo buổi hẹn', meetTitle: 'Tên buổi hẹn', defaultMeet: 'Cùng tụng kinh, thắp hương', mtDay: 'Ngày', mtTimeL: 'Giờ (giờ của bạn)', create: 'Tạo hẹn', noMeets: 'Chưa có buổi hẹn nào. Tạo một buổi để rủ mọi người nhé!',
       today2: 'Hôm nay', tomorrow: 'Ngày mai', in2: 'Ngày kia', yourTime: '(giờ bạn)', host: 'Người hẹn', going: 'người sẽ đến', joinMeet: 'Tôi sẽ đến', iWillCome: 'Đã hẹn', seeYou: 'Hẹn gặp ở chùa nhé!', happening: 'Đang diễn ra', inMin: 'còn {n} phút', inHour: 'còn ~{n} giờ', pastTime: 'Giờ này đã qua rồi', madeMeet: 'vừa tạo buổi hẹn',
@@ -522,7 +527,7 @@ if (typeof module !== 'undefined') module.exports = { solar2lunar, lunar2solar }
       prayers: 'Lời nguyện', firstMonth: 'Giêng', lastMonth: 'Chạp'
     },
     en: {
-      hangWish: 'Hang a wish', floatLantern: 'Float lantern', offerTeaAll: 'Offer tea', wishHung: 'Your wish is on the tree', hungWish: 'hung a wish', floatedLantern: 'floated a lantern', teaInvite: 'Tea for everyone', wishTitleTree: 'Write a wish for the tree', wishTitleLantern: 'A wish to float on the lantern', releaseFish: 'Release fish', wishTitleFish: 'A wish as you release the fish', releasedFish: 'released a fish', altarShort: 'Ancestors', goTo: 'Go to', places: 'Places in the temple', dragHint: 'Tap the ground to walk • drag sideways to look around', chat: 'Chat', checkin: 'Check-in', meets: 'Meetups', community: 'Community', chatPh: 'Say something to everyone…', send: 'Send', chatEmpty: 'No messages yet — say hello 🙏', slowDown: 'Slow down a little 🙏', joined: 'entered the temple', left: 'left the temple',
+      hangWish: 'Hang a wish', floatLantern: 'Float lantern', offerTeaAll: 'Offer tea', wishHung: 'Your wish is on the tree', hungWish: 'hung a wish', floatedLantern: 'floated a lantern', teaInvite: 'Tea for everyone', wishTitleTree: 'Write a wish for the tree', wishTitleLantern: 'A wish to float on the lantern', releaseFish: 'Release fish', wishTitleFish: 'A wish as you release the fish', releasedFish: 'released a fish', altarShort: 'Ancestors', goTo: 'Go to', places: 'Places in the temple', dragHint: 'Double-tap or pinch to zoom • drag to look around', chat: 'Chat', checkin: 'Check-in', meets: 'Meetups', community: 'Community', chatPh: 'Say something to everyone…', send: 'Send', chatEmpty: 'No messages yet — say hello 🙏', slowDown: 'Slow down a little 🙏', joined: 'entered the temple', left: 'left the temple',
       checkInNow: 'Check in today', checkedIn: 'Checked in today', already: 'You already checked in today 🙏', streak: '{n}-day streak', didCheckIn: 'checked in', todayCount: '{n} people checked in today',
       newMeet: '+ New meetup', meetTitle: 'Meetup name', defaultMeet: 'Chanting & incense together', mtDay: 'Day', mtTimeL: 'Time (your time)', create: 'Create', noMeets: 'No meetups yet. Create one to invite everyone!',
       today2: 'Today', tomorrow: 'Tomorrow', in2: 'In 2 days', yourTime: '(your time)', host: 'Host', going: 'going', joinMeet: "I'll be there", iWillCome: 'Going', seeYou: 'See you at the temple!', happening: 'Happening now', inMin: 'in {n} min', inHour: 'in ~{n} h', pastTime: 'That time has passed', madeMeet: 'created a meetup',
@@ -2007,7 +2012,7 @@ if (typeof module !== 'undefined') module.exports = { solar2lunar, lunar2solar }
   }
 
   const pcv = $('pw'), pctx = pcv.getContext('2d');
-  const PW = { fish: [], flyers: [], newRib: null, followLantern: null, scene: store.get('csl_scene', 'san'), camX: IW / 2, camManual: 0, peers: new Map(), npcs: [], parts: [], petals: [], lanterns: [], ribbons: [], marker: null, k: 1, ox: 0, oy: 0, W: 0, H: 0, dpr: 1, t: 0 };
+  const PW = { fish: [], flyers: [], newRib: null, followLantern: null, scene: store.get('csl_scene', 'dien'), zoom: 1, zoomGoal: 1, camY: IH * 0.6, camX: IW / 2, camManual: 0, peers: new Map(), npcs: [], parts: [], petals: [], lanterns: [], ribbons: [], marker: null, k: 1, ox: 0, oy: 0, W: 0, H: 0, dpr: 1, t: 0 };
   if (!SCENES[PW.scene]) PW.scene = 'san';
   function pwResize() {
     PW.dpr = Math.min(window.devicePixelRatio || 1, 2); PW.W = innerWidth; PW.H = innerHeight;
@@ -2131,13 +2136,17 @@ if (typeof module !== 'undefined') module.exports = { solar2lunar, lunar2solar }
   PW.update = function (dt, time) {
     PW.t = time; const sc = SCENES[PW.scene];
     // camera ngang theo nhân vật
-    const k = Math.max(PW.W / IW, PW.H / IH); PW.k = k;
-    const viewW = PW.W / k;
+    PW.zoom += (PW.zoomGoal - PW.zoom) * Math.min(1, dt * 8);
+    const base = Math.max(PW.W / IW, PW.H / IH); const k = base * PW.zoom; PW.k = k;
+    const viewW = PW.W / k, viewH = PW.H / k;
     if (PW.camGoal != null) { PW.camX += (PW.camGoal - PW.camX) * Math.min(1, dt * 1.8); if (PW.camManual <= 0) PW.camGoal = null; }
-    else if (PW.me && PW.camManual <= 0) PW.camX += ((PW.me.x * IW) - PW.camX) * Math.min(1, dt * 2.5);
+    else if (PW.me && PW.camManual <= 0) { PW.camX += ((PW.me.x * IW) - PW.camX) * Math.min(1, dt * 2.5); if (PW.zoom > 1.05) PW.camY += ((PW.me.y - 0.2) * IH - PW.camY) * Math.min(1, dt * 2.5); }
     PW.camManual -= dt;
     PW.camX = Math.max(viewW / 2, Math.min(IW - viewW / 2, PW.camX));
-    PW.ox = PW.W / 2 - PW.camX * k; PW.oy = (PW.H - IH * k) * 0.8;
+    if (PW.zoom <= 1.02) { PW.oy = (PW.H - IH * k) * 0.8; PW.camY = (PW.H / 2 - PW.oy) / k; }
+    else { PW.camY = Math.max(viewH / 2, Math.min(IH - viewH / 2, PW.camY)); PW.oy = PW.H / 2 - PW.camY * k; }
+    PW.ox = PW.W / 2 - PW.camX * k;
+    const zl = $('zoomLvl'); if (zl) zl.textContent = Math.round(PW.zoom * 100) + '%';
     if (PW.me) moveAv(PW.me, dt, sc);
     PW.peers.forEach(av => { if (av.scene === PW.scene) moveAv(av, dt, sc); });
     PW.npcs.forEach(n => { n.t += dt; if (n.t > n.next) { n.t = 0; n.next = 9 + Math.random() * 14; pwStartBow(n.av, 1); setTimeout(() => { n.av.sit = 1; n.av.idle = 5; }, 1400); } moveAv(n.av, dt, sc); if (!n.av.bows) n.av.sit = 1; });
@@ -2405,7 +2414,16 @@ if (typeof module !== 'undefined') module.exports = { solar2lunar, lunar2solar }
     if (!PW.me) return;
     const q = clampToWalk([x, y], sc); PW.me.tx = q[0]; PW.me.ty = q[1]; PW.me.onArrive = null; PW.marker = { x: q[0], y: q[1], t: 0 }; PW.camManual = 0;
   };
-  PW.pan = function (dx) { PW.camGoal = null; PW.camX -= dx / PW.k; PW.camManual = 4; };
+  PW.pan = function (dx, dy) { PW.camGoal = null; PW.camX -= dx / PW.k; if (PW.zoom > 1.02) PW.camY -= (dy || 0) / PW.k; PW.camManual = 6; };
+  PW.zoomAt = function (f, sx, sy) {
+    const nz = Math.max(1, Math.min(4, PW.zoomGoal * f)); if (nz === PW.zoomGoal) return;
+    if (sx != null) { const [ix, iy] = toImage(sx, sy); const base = Math.max(PW.W / IW, PW.H / IH); const nk = base * nz;
+      PW.camX = ix * IW + (PW.W / 2 - sx) / nk; PW.camY = iy * IH + (PW.H / 2 - sy) / nk; PW.zoom = nz; }
+    PW.zoomGoal = nz; PW.camGoal = null; PW.camManual = 6;
+  };
+  $('zoomIn').onclick = () => PW.zoomAt(1.5, PW.W / 2, PW.H * 0.45);
+  $('zoomOut').onclick = () => PW.zoomAt(1 / 1.5, PW.W / 2, PW.H * 0.45);
+  $('zoomLvl').onclick = () => { PW.zoomGoal = 1; PW.camManual = 0; };
   PW.spawn = function (name, robeI) {
     PW.me = makeAv2(name, robeI, true); PW.go(PW.scene, true); return PW.me;
   };
@@ -2494,17 +2512,29 @@ if (typeof module !== 'undefined') module.exports = { solar2lunar, lunar2solar }
   // ---------------- Điều khiển chạm ----------------
   let pd = null;
   const evTarget = $('stage');
-  evTarget.addEventListener('pointerdown', e => { pd = { x: e.clientX, y: e.clientY, t: performance.now(), lx: e.clientX, moved: false }; audio(); primeSounds(); });
+  const ptrs = new Map(); let pinch = null, lastTapT = 0;
+  evTarget.addEventListener('pointerdown', e => {
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.size === 2 && mode === 'temple') { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) }; pd = null; return; }
+    pd = { x: e.clientX, y: e.clientY, t: performance.now(), lx: e.clientX, ly: e.clientY, moved: false }; audio(); primeSounds();
+  });
+  const ptrEnd = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; };
+  evTarget.addEventListener('pointercancel', e => { ptrEnd(e); pd = null; });
+  evTarget.addEventListener('wheel', e => { if (mode !== 'temple') return; e.preventDefault(); PW.zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX, e.clientY); }, { passive: false });
   evTarget.addEventListener('pointermove', e => {
+    if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && ptrs.size >= 2) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch.d > 10) PW.zoomAt(d / pinch.d, (a.x + b.x) / 2, (a.y + b.y) / 2); PW.zoom = PW.zoomGoal; pinch.d = d; return; }
     if (!pd) return;
-    const dx = e.clientX - pd.lx; pd.lx = e.clientX;
+    const dx = e.clientX - pd.lx, dy = e.clientY - pd.ly; pd.lx = e.clientX; pd.ly = e.clientY;
     if (Math.abs(e.clientX - pd.x) > 8 || Math.abs(e.clientY - pd.y) > 8) pd.moved = true;
-    if (pd.moved) { if (mode === 'temple') PW.pan(dx); else A.yaw = Math.max(-0.6, Math.min(0.6, A.yaw - dx * 0.004)); }
+    if (pd.moved) { if (mode === 'temple') PW.pan(dx, dy); else A.yaw = Math.max(-0.6, Math.min(0.6, A.yaw - dx * 0.004)); }
   });
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   evTarget.addEventListener('pointerup', e => {
+    ptrEnd(e);
     if (!pd) return; const wasTap = !pd.moved && performance.now() - pd.t < 400; pd = null;
     if (!wasTap) return;
+    if (mode === 'temple') { const now2 = performance.now(); if (now2 - lastTapT < 300) { lastTapT = 0; PW.zoomAt(PW.zoomGoal > 1.5 ? 1 / PW.zoomGoal : 2.2, e.clientX, e.clientY); return; } lastTapT = now2; }
     ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
     ray.setFromCamera(ndc, camera);
     if (mode === 'temple') { PW.tap(e.clientX, e.clientY); return;
